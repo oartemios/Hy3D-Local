@@ -82,8 +82,13 @@ ML-авто-риггинг, real-time viewer. Это отдельные прое
   B=metalness); cage/ray как доли от bbox (`--cage-scale`/`--ray-scale`),
   margin 16 px, Cycles CPU; AO-денойз OIDN через композитор (`--denoise`),
   т.к. `use_denoising` в bake игнорируется (замерено 2026-12-02).
-- Улучшить `texture_project.py`: нормальные швы вместо `smart_project`, bake margin,
-  de-lighting референса, аккуратная заливка незакрытых участков.
+- [x] Переписать `texture_project.py`: проекция **на HP** (силуэт совпадает с
+  референсом; на LP проекция рвётся — проверено на фонаре) → vertex colors HP →
+  EMIT-bake на LP с margin; seam-развёртка (`ANGLE_BASED`) вместо
+  `smart_project`; de-lighting нормализованным masked blur (обычный blur
+  тонких элементов на чёрном фоне валит альбедо в ноль); пороги маски —
+  линейные (Blender 5.x отдаёт `pixels` в raw sRGB, vertex colors/bake —
+  линейные, без декодирования двойная гамма +70% яркости).
 - Процедурный fallback (износ по curvature + палитра) для стилизованных ассетов;
   roughness/metalness по умолчанию — константы ORM, заменить на процедурные.
 - Валидатор: проверка UV-перекрытий и texel density.

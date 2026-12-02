@@ -50,3 +50,9 @@
   B:metalness. 12 юнит-тестов чистых функций.
 - `docs/bake-timing.md`: замер бюджета bake (M1, CPU): 5.3 с @1k, 35.3 с @2k
   худший случай; риск этапа 2 «bake медленный» закрыт, бюджет < 45 с.
+- `scripts/texture_project.py` переписан: проекция референса на HP → vertex
+  colors → EMIT-bake перенос на LP (seam-развёртка, margin 16 px);
+  de-lighting masked blur с сохранением средней яркости; опции `--delight`,
+  `--unwrap seams|smart|none`, `--normal-map`, `--orm-map` — на выходе GLB
+  с baseColor+normal+ORM за один вызов (цепочка проверена на фонаре).
+  13 юнит-тестов чистых функций.
