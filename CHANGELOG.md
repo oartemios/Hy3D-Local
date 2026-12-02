@@ -44,3 +44,9 @@
   проверки и машиночитаемый `fix_plan` ordered-шагов.
 - `scripts/postprocess.py`: цикл validate → plan → fix → revalidate (≤2
   итерации); отчёт fixed/steps/remaining. 10 юнит-тестов планировщика.
+- `scripts/bake_maps.py`: запекание Normal/AO/Curvature/ORM с HP на LP
+  (selected-to-active, Cycles CPU); cage/ray как доли от bbox, margin 16 px,
+  AO-денуаз OIDN через композитор (`--denoise`), ORM = R:AO + G:roughness +
+  B:metalness. 12 юнит-тестов чистых функций.
+- `docs/bake-timing.md`: замер бюджета bake (M1, CPU): 5.3 с @1k, 35.3 с @2k
+  худший случай; риск этапа 2 «bake медленный» закрыт, бюджет < 45 с.
