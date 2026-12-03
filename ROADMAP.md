@@ -73,21 +73,32 @@ ML-авто-риггинг, real-time viewer. Это отдельные прое
 жёстким бюджетом триангуляции добавляется remesh-шаг и цикл сходится за
 2 итерации (~7 с).
 
-## Этап 2. Текстуры (4–7 дней)
+## Этап 2. Текстуры (4–7 дней) — в работе
 
 **Задачи**
 
-- `scripts/bake_maps.py`: HP (исходные 40k) → LP (ремеш) — Normal, AO, Curvature,
-  ORM; cage/ray distance, margin 16 px, Cycles CPU, текстуры 1–2k.
-- Улучшить `texture_project.py`: нормальные швы вместо `smart_project`, bake margin,
-  de-lighting референса, аккуратная заливка незакрытых участков.
-- Процедурный fallback (износ по curvature + палитра) для стилизованных ассетов.
+- [x] `scripts/bake_maps.py`: HP (исходные 40k) → LP (ремеш) — Normal, AO,
+  Curvature (pointiness-эмиссия), ORM (numpy-сборка: R=AO, G=roughness,
+  B=metalness); cage/ray как доли от bbox (`--cage-scale`/`--ray-scale`),
+  margin 16 px, Cycles CPU; AO-денойз OIDN через композитор (`--denoise`),
+  т.к. `use_denoising` в bake игнорируется (замерено 2026-12-02).
+- [x] Переписать `texture_project.py`: проекция **на HP** (силуэт совпадает с
+  референсом; на LP проекция рвётся — проверено на фонаре) → vertex colors HP →
+  EMIT-bake на LP с margin; seam-развёртка (`ANGLE_BASED`) вместо
+  `smart_project`; de-lighting нормализованным masked blur (обычный blur
+  тонких элементов на чёрном фоне валит альбедо в ноль); пороги маски —
+  линейные (Blender 5.x отдаёт `pixels` в raw sRGB, vertex colors/bake —
+  линейные, без декодирования двойная гамма +70% яркости).
+- Процедурный fallback (износ по curvature + палитра) для стилизованных ассетов;
+  roughness/metalness по умолчанию — константы ORM, заменить на процедурные.
 - Валидатор: проверка UV-перекрытий и texel density.
 
 **Готово, когда:** на выходе GLB с baseColor + normal + ORM, превью совпадает с
 референсом на видимой стороне, валидатор не находит ошибок UV/материалов.
 
-**Риск:** bake на CPU медленный — замерить и зафиксировать бюджет (цель < 90 с на ассет).
+**Риск:** ~~bake на CPU медленный~~ — **закрыт 2026-12-02** замерами
+(`docs/bake-timing.md`): полный набор карт 5.3 с @1k/32, 35.3 с @2k/64+OIDN,
+пик RAM 2.2 ГБ. Бюджет ужесточён до **< 45 с на ассет** (2k).
 
 ## Этап 3. Риггинг (3–5 дней)
 
