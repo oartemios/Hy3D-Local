@@ -29,6 +29,14 @@
 ## [Unreleased]
 
 ### Добавлено
+- **Поддержка Windows**: единый кроссплатформенный инсталлер `install.py`
+  (stdlib, `python install.py` на macOS/Linux/Windows, `--comfyui`, `--check`,
+  докачка моделей через Range-запросы) вместо `install.sh`; `mcp/setup.py`
+  вместо `mcp/setup.sh`. Поиск python ComfyUI понимает `venv\Scripts`,
+  `.venv\Scripts` и portable `python_embeded`.
+- Автопоиск Blender на Windows (`Program Files\Blender Foundation\...`) в
+  `postprocess.py`.
+- CI-матрица Ubuntu + Windows.
 - Юнит-тесты ядра (37) и MCP-хендшейк-тест; GitHub Actions CI.
 - `scripts/smoke_test.py` — end-to-end смоук против живого ComfyUI.
 - `cli.py --version`; `hy3d_local_version` в `server_status`; `CHANGELOG.md`;
@@ -44,3 +52,12 @@
   проверки и машиночитаемый `fix_plan` ordered-шагов.
 - `scripts/postprocess.py`: цикл validate → plan → fix → revalidate (≤2
   итерации); отчёт fixed/steps/remaining. 10 юнит-тестов планировщика.
+
+### Исправлено
+- `mcp/setup.py`: `--python` / `$PYTHON` теперь действительно определяет базовый
+  интерпретатор для создания venv; `--check` проверяет установленный mcp SDK.
+- `install.py`: модели с несовпадением sha256 перекачиваются заново; устаревший
+  `.part` при HTTP 416 — самолечение и старт с нуля; переименование через
+  `os.replace` (Windows); `--check` завершается с ошибкой при отсутствующих
+  или битых моделях.
+- Автопоиск Blender на Windows: корректная сортировка версий и `Program Files (x86)`.

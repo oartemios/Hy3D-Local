@@ -8,6 +8,7 @@ Runs the real server as a subprocess; no ComfyUI needed.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import threading
@@ -65,7 +66,10 @@ def _wait_for(out: list, pred, timeout: float = 30.0):
 
 
 def run_handshake() -> dict:
-    venv_python = REPO / "mcp" / ".venv" / "bin" / "python"
+    if os.name == "nt":
+        venv_python = REPO / "mcp" / ".venv" / "Scripts" / "python.exe"
+    else:
+        venv_python = REPO / "mcp" / ".venv" / "bin" / "python"
     python = str(venv_python) if venv_python.exists() else sys.executable
     proc = subprocess.Popen(
         [python, str(SERVER)],

@@ -8,8 +8,12 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
 
@@ -24,8 +28,7 @@ jobs:
           pip install -r mcp/requirements.txt -r tests/requirements-dev.txt
 
       - name: Byte-compile all Python
-        run: |
-          python -m compileall -q mcp/hy3d_client.py mcp/server.py mcp/cli.py scripts nodes
+        run: python -m compileall -q mcp/hy3d_client.py mcp/server.py mcp/cli.py scripts nodes
 
       - name: Unit tests (no GPU / ComfyUI / Blender)
         run: python -m pytest tests/test_hy3d_client.py tests/test_postprocess.py -q

@@ -124,7 +124,7 @@ ML-авто-риггинг, real-time viewer. Это отдельные прое
 
 ## Этап 6. Упаковка (1–2 дня)
 
-- `install.sh --mcp`: venv + регистрация сервера одной командой.
+- `install.py --mcp`: venv + регистрация сервера одной командой.
 - Теги/релизы, CHANGELOG, версия в `server_status`.
 - Пример интеграции: three.js + Unity (импорт GLB, коллизия, LOD).
 - Лицензионная памятка по моделям (Hunyuan, DreamShaper, wrapper).

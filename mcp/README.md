@@ -15,13 +15,16 @@ stdin/stdout. Зависимость одна — официальный `mcp` S
 
 ## Установка
 
-Нужен уже установленный и запущенный ComfyUI с графом Hy3D (см. `../install.sh`).
+Нужен уже установленный и запущенный ComfyUI с графом Hy3D (см. `../install.py`).
 
 ```bash
 cd hy3d-local/mcp
-./setup.sh                 # создаёт .venv и ставит mcp
+python setup.py              # создаёт .venv и ставит mcp (Windows: py setup.py)
 ./.venv/bin/python cli.py status
 ```
+
+> На Windows python venv лежит в `.venv\Scripts\python.exe` — ниже во всех примерах
+> `.venv/bin/python` заменяйте на него (или вызывайте `py`).
 
 `status` должен показать `"nodes_ok": true`, `mesh_models` и `checkpoints`.
 
@@ -48,7 +51,9 @@ cd hy3d-local/mcp
 ```
 
 В одном проекте — такой же блок в его `opencode.json`. Пути абсолютные: сервер
-запускается из рабочей папки проекта, а не из репозитория Hy3D.
+запускается из рабочей папки проекта, а не из репозитория Hy3D. На Windows —
+те же пути, только с `.venv\Scripts\python.exe` и обратными слэшами
+(или прямыми — JSON их принимает).
 
 ### Claude Desktop / Cursor
 
@@ -217,17 +222,17 @@ mcp/.venv/bin/python scripts/smoke_test.py
 ```
 
 CI (`.github/workflows/ci.yml`) на каждый push/PR гоняет compileall, юнит-тесты
-и хендшейк. Версии зависимостей зафиксированы в `requirements.lock`
+и хендшейк на Ubuntu и Windows. Версии зависимостей зафиксированы в `requirements.lock`
 (`pip install -r requirements.lock` — точное воспроизведение рабочего стека).
 
 ## Если что-то не работает
 
 1. `cli.py status` — если `"error"`, ComfyUI не запущен или не тот `HY3D_COMFYUI_URL`.
-2. `"nodes_ok": false` — не установлен wrapper или `hy3d-prep`; запустите `../install.sh`.
-3. `"mesh_models": []` — не скачана модель Hunyuan3D; см. `../install.sh`.
+2. `"nodes_ok": false` — не установлен wrapper или `hy3d-prep`; запустите `../install.py`.
+3. `"mesh_models": []` — не скачана модель Hunyuan3D; см. `../install.py`.
 4. Задача `failed` — в `error` будет текст исключения из ComfyUI и имя ноды.
 5. MCP-клиент не видит сервер — проверьте абсолютные пути в конфиге и что
-   `./.venv/bin/python` существует; клиенту нужен перезапуск после правки конфига.
+   python из `.venv` существует; клиенту нужен перезапуск после правки конфига.
 6. Mac уходит в swap после генераций — `free_memory()` или `cli.py free`
    выгрузит модели без перезапуска ComfyUI.
 7. **После перезагрузки OpenCode остаются висящие процессы `server.py`** —

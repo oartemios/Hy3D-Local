@@ -19,6 +19,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import re
 import shutil
 import subprocess
 import sys
@@ -37,6 +39,26 @@ BLENDER_CANDIDATES = (
 )
 
 
+def _windows_blender() -> str | None:
+    """Blender installed via the MSI on Windows is usually not on PATH."""
+    if os.name != "nt":
+        return None
+    roots = (
+        os.environ.get("ProgramFiles", r"C:\Program Files"),
+        os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)"),
+    )
+    installs: list[Path] = []
+    for root in roots:
+        installs += Path(root).glob(r"Blender Foundation\Blender *\blender.exe")
+    if not installs:
+        return None
+
+    def version_key(path: Path):
+        return [int(t) if t.isdigit() else t.lower() for t in re.split(r"(\d+)", path.parent.name)]
+
+    return str(max(installs, key=version_key))
+
+
 class ToolError(RuntimeError):
     pass
 
@@ -52,6 +74,9 @@ def find_blender(explicit: str | None = None) -> str:
         found = shutil.which(cand) if cand else None
         if found:
             return found
+    from_windows = _windows_blender()
+    if from_windows:
+        return from_windows
     raise ToolError("blender not found; pass --blender or add it to PATH")
 
 

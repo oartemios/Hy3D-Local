@@ -28,22 +28,30 @@
 | Компонент | Проверено на |
 |---|---|
 | ComfyUI | 0.26.0, Python 3.11.15, PyTorch 2.12.1 |
-| Железо | Mac (Apple Silicon, MPS, 16 ГБ unified) — тесты ниже; Linux + NVIDIA тоже подходит |
+| Железо | Mac (Apple Silicon, MPS, 16 ГБ unified) — тесты ниже; Linux и Windows + NVIDIA (CUDA) тоже поддерживаются |
 | Диск | ~12 ГБ на модели |
 | Blender | 4.x/5.x — для `.blend`, превью, ремеша, валидации и текстур (сама генерация работает без него) |
+
+Установка одинакова на всех трёх ОС: один скрипт `install.py`, только stdlib.
 
 ## Установка
 
 ```bash
 git clone https://github.com/oartemios/Hy3D-Local.git hy3d-local
 cd hy3d-local
-./install.sh                      # ComfyUI по умолчанию: ~/ComfyUI
-# или: COMFYUI_PATH=/path/to/ComfyUI ./install.sh
+python install.py                       # ComfyUI по умолчанию: ~/ComfyUI
+# или: python install.py --comfyui /path/to/ComfyUI
+```
+
+На Windows — то же самое в PowerShell или cmd (`py` — стандартный лаунчер):
+
+```powershell
+py install.py --comfyui C:\path\to\ComfyUI
 ```
 
 Скрипт идемпотентен: ставит wrapper на зафиксированный коммит, применяет патч,
-качает две модели (~10.7 ГБ), кладёт граф в библиотеку workflow.
-Проверить уже установленное без изменений: `./install.sh --check`.
+качает две модели (~10.7 ГБ, с докачкой при обрыве), кладёт граф в библиотеку workflow.
+Проверить уже установленное без изменений: `python install.py --check`.
 
 Затем перезапустите ComfyUI → `Workflows → Hy3D_Unified`.
 
@@ -67,10 +75,12 @@ MCP-сервер на Python в `mcp/`. Он ходит в запущенный 
 
 ```bash
 cd hy3d-local/mcp
-./setup.sh            # venv + mcp SDK + проверка ComfyUI
+python setup.py         # venv + mcp SDK + проверка ComfyUI (Windows: py setup.py)
 ```
 
-Подключение в `~/.config/opencode/opencode.json` (или в конфиг конкретного проекта):
+Подключение в `~/.config/opencode/opencode.json` (или в конфиг конкретного проекта);
+`setup.py` в конце печатает готовый сниппет с правильным путём к python вашего venv
+(`.venv/bin/python` на Unix, `.venv\Scripts\python.exe` на Windows):
 
 ```json
 {
@@ -96,9 +106,11 @@ cd hy3d-local/mcp
 [`mcp/README.md`](mcp/README.md).
 
 ```bash
-# то же без MCP, для CI и отладки
-./mcp/.venv/bin/python mcp/cli.py generate "фонарь со стеклом" -o ./lantern.glb
+# то же без MCP, для CI и отладки (нужен venv из setup.py)
+python mcp/cli.py generate "фонарь со стеклом" -o ./lantern.glb
 ```
+
+На Windows вместо `python` — путь к venv: `mcp\.venv\Scripts\python.exe mcp\cli.py generate ...`
 
 ## Замеры (Mac, MPS, 16 ГБ)
 
@@ -160,8 +172,8 @@ octree 512, 100 000 граней. Загрузите его вместо обы�
 На NVIDIA с CUDA всё заметно быстрее, особенно декодирование.
 
 После прогона ComfyUI держит модели резидентными (4–6 ГБ, пик до 16 ГБ). Если
-нужна память — выгрузить без перезапуска: `mcp/.venv/bin/python mcp/cli.py free`
-или `POST /free {"unload_models": true, "free_memory": true}`. Следующий запуск
+нужна память — выгрузить без перезапуска: `python mcp/cli.py free` (из venv,
+см. выше) или `POST /free {"unload_models": true, "free_memory": true}`. Следующий запуск
 будет холодным.
 
 ### Мультивиды и текстуры (продвинутое)
@@ -297,7 +309,7 @@ python3 scripts/postprocess.py chest_local.glb chest_ready.glb \
 ## Структура
 
 ```
-install.sh                  установка/проверка
+install.py                  установка/проверка (Windows/macOS/Linux)
 models.json                 URL + sha256 моделей
 patches/                    патч wrapper'а (mini-модель: 512 латентов)
 nodes/hy3d-prep/            свои ноды: подготовка картинки + перевод RU→EN
@@ -321,7 +333,7 @@ scripts/                    утилиты: граф, превью, тексту
 | DreamShaperXL Lightning | sha256 `832e7bb2…9899f` |
 | Граф | `workflows/Hy3D_Unified.json` (17 нод) |
 
-`./install.sh --check` проверяет commit, патч, наличие файлов и контрольные суммы.
+`python install.py --check` проверяет commit, патч, наличие файлов и контрольные суммы.
 
 ### Проверено на чистой установке (2026-11-26)
 
